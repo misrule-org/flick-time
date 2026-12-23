@@ -1,0 +1,23 @@
+name: Sync Labels
+
+on:
+  push:
+    branches: [ "main" ]
+    paths: '.github/labels.yml'
+  pull_request:
+    paths: '.github/labels.yml'
+
+jobs:
+  labeler:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      -
+        name: Run Labeler
+        uses: crazy-max/ghaction-github-labeler@v7
+        with:
+          defaults: .github/labels.yml
+          files: '.github/labels.yml'
+          dry-run: ${{ github.event_name == 'pull_request' }}
