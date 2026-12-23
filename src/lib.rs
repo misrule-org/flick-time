@@ -9,7 +9,7 @@ mod rate;
 use core::fmt::Debug;
 use core::ops::Add;
 use core::time::Duration;
-pub use rate::{Rate,CustomRate,FramesPerSecond,SamplesPerSecond};
+pub use rate::{CustomRate, FramesPerSecond, Rate, SamplesPerSecond};
 
 type Result<T> = core::result::Result<T, FlickError>;
 /// There are `705_600_000` flicks per second.
@@ -90,11 +90,12 @@ impl TryFrom<Duration> for Flicks {
 
     /// Rounds to the nearest flick.
     fn try_from(d: Duration) -> Result<Self> {
-
         let flicks = (d.as_nanos() * 441 + 312) / 625;
-        i64::try_from(flicks).map(Flicks).map_err(|_| FlickError::Overflow)
+        i64::try_from(flicks)
+            .map(Flicks)
+            .map_err(|_| FlickError::Overflow)
     }
-} 
+}
 
 impl Flicks {
     /// Create new [`Flicks`] with given i64
@@ -102,7 +103,7 @@ impl Flicks {
         Flicks(value)
     }
 
-        /// Returns whole seconds represented by [`Flicks`]
+    /// Returns whole seconds represented by [`Flicks`]
     pub fn as_secs(&self) -> i64 {
         self.0.div_euclid(FLICKS_PER_SECOND)
     }
@@ -122,8 +123,39 @@ impl Flicks {
         (self.0 as i128 * 10_000).div_euclid(7056)
     }
 
+    /// Creates a new [`Flicks`] from a given number of seconds.
+    ///
+    /// # Overflow Behavior
+    ///
+    /// If `secs` * `705_600_000` does not fit in an `i64`, this panics when
+    /// overflow checks are enabled (the default in debug builds) and wraps
+    /// when they are not (the default in release builds).
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use flick_time::{Flicks};
+    ///
+    /// assert_eq!(Flicks::from_secs(1), Flicks::new(705_600_000))
+    /// ```
+    ///
+    /// # Panics
+    ///
+    /// Panics if secs * 705_600_000 exceeds `i64::MAX`
+    pub const fn from_secs(secs: i64) -> Self {
+        Flicks(FLICKS_PER_SECOND * secs)
+    }
+
     /// Create [`Flicks`] from given seconds.
-    pub const fn from_secs(secs: i64) -> Option<Flicks> {
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use flick_time::{Flicks};
+    ///
+    /// assert_eq!(Flicks::from_secs_checked(1).unwrap(), Flicks::from_secs(1));
+    /// ```
+    pub const fn from_secs_checked(secs: i64) -> Option<Self> {
         let Some(flicks) = secs.checked_mul(FLICKS_PER_SECOND) else {
             return None;
         };
@@ -131,7 +163,6 @@ impl Flicks {
         Some(Flicks(flicks))
     }
 }
-
 
 /// An iterator oveer [`Flick`]s,
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
