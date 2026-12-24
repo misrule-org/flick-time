@@ -28,6 +28,8 @@ pub const FLICKS_PER_SECOND: i64 = 705_600_000;
 /// | minutes | `217_861_206` |
 /// | seconds | `13_071_672_387` |
 #[derive(Debug, Copy, Clone, Default, Eq, PartialEq, Ord, PartialOrd, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "rkyv", derive(rkyv::Serialize, rkyv::Deserialize))]
 pub struct Flicks(i64);
 
 impl Add<Flicks> for Flicks {
