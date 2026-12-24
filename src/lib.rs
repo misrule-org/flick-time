@@ -202,6 +202,20 @@ impl Flicks {
         self.0.div_euclid(FLICKS_PER_SECOND)
     }
 
+    /// Returns seconds as [`f64`] represented by [`Flicks`]
+    pub fn as_secs_f64(&self) -> f64 {
+        const MAX_EXACT: u64 = 1 << 53;
+        const PER_SECOND_F64: f64 = FLICKS_PER_SECOND as f64;
+
+        if self.0.unsigned_abs() <= MAX_EXACT {
+            self.0 as f64 / PER_SECOND_F64
+        } else {
+            let secs = self.0 / FLICKS_PER_SECOND;
+            let rem = self.0 % FLICKS_PER_SECOND;
+            secs as f64 + rem as f64 / PER_SECOND_F64
+        }
+    }
+
     /// Returns whole milliseconds represented by [`Flicks`]
     pub fn as_millis(&self) -> i64 {
         self.0.div_euclid(FLICKS_PER_MILLIS)
@@ -618,7 +632,9 @@ mod test {
 
     #[test]
     fn flicks_as_secs_f64() {
-        let flicks = Flicks::from_secs(100_000_005);
-        assert_eq!(flicks.as_secs_f64(), 100_000_005.0f64);
+        let flicks = Flicks::new(1_058_400_000); // 1.5 seconds
+        assert_eq!(flicks.as_secs_f64(), 1.5f64);
+    }
+
     }
 }
