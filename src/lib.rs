@@ -60,12 +60,6 @@ impl AsRef<i64> for Flicks {
     }
 }
 
-impl AsMut<i64> for Flicks {
-    fn as_mut(&mut self) -> &mut i64 {
-        &mut self.0
-    }
-}
-
 macro_rules! impl_from_flick {
 
     ($($ty:ty),* $(,)?) => {
@@ -196,6 +190,11 @@ impl Flicks {
     /// Create new [`Flicks`] with given i64
     pub const fn new(value: i64) -> Self {
         Flicks(value)
+    }
+
+    /// Returns inner self i64
+    pub fn get(self) -> i64 {
+        self.0
     }
 
     /// Returns whole seconds represented by [`Flicks`]
