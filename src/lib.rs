@@ -600,11 +600,19 @@ mod test {
             Flicks::new(i64::MAX)
         )
     }
+
     #[test]
     fn sub_flicks_is_saturating() {
         assert_eq!(
             Flicks::new(i64::MIN) - Flicks::new(10),
             Flicks::new(i64::MIN)
         )
+    }
+
+    #[test]
+    fn take_flicks_as_ref_i64() {
+        let flicks = Flicks::new(69);
+        let myref = flicks.as_ref();
+        assert_eq!(myref, &69i64)
     }
 }
