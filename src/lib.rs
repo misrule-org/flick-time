@@ -482,3 +482,117 @@ impl Debug for FlickError {
         }
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn num_from_flick() {
+        let flicks = Flicks::new(69);
+
+        assert_eq!(u64::from(flicks), 69u64);
+        assert_eq!(u128::from(flicks), 69u128);
+        assert_eq!(usize::from(flicks), 69usize);
+        assert_eq!(i64::from(flicks), 69i64);
+        assert_eq!(i128::from(flicks), 69i128);
+        assert_eq!(f32::from(flicks), 69.0f32);
+        assert_eq!(f64::from(flicks), 69.0f64);
+    }
+
+    #[test]
+    fn num_from_flick_ref() {
+        let flicks = Flicks::new(69);
+
+        assert_eq!(u64::from(&flicks), 69u64);
+        assert_eq!(u128::from(&flicks), 69u128);
+        assert_eq!(usize::from(&flicks), 69usize);
+        assert_eq!(i64::from(&flicks), 69i64);
+        assert_eq!(i128::from(&flicks), 69i128);
+        assert_eq!(f32::from(&flicks), 69.0f32);
+        assert_eq!(f64::from(&flicks), 69.0f64);
+    }
+
+    #[test]
+    fn flick_from_num() {
+        assert_eq!(Flicks::from(69u8), Flicks::new(69));
+        assert_eq!(Flicks::from(69u16), Flicks::new(69));
+        assert_eq!(Flicks::from(69u32), Flicks::new(69));
+        assert_eq!(Flicks::from(69i8), Flicks::new(69));
+        assert_eq!(Flicks::from(69i16), Flicks::new(69));
+        assert_eq!(Flicks::from(69i32), Flicks::new(69));
+        assert_eq!(Flicks::from(69i64), Flicks::new(69));
+    }
+
+    #[test]
+    fn try_from_duration() {
+        let dur = Duration::from_secs(69);
+        let dur_long = Duration::from_hours(4_000_000); // should overflow
+
+        assert!(Flicks::try_from(dur).is_ok());
+        assert!(Flicks::try_from(dur_long).is_err());
+    }
+
+    #[test]
+    fn flicks_from_weeks_checked() {
+        assert_eq!(
+            Flicks::from_weeks_checked(7),
+            Some(Flicks::new(FLICKS_PER_WEEK * 7))
+        );
+        assert_eq!(Flicks::from_weeks_checked(i64::MAX), None)
+    }
+
+    #[test]
+    fn flicks_from_days_checked() {
+        assert_eq!(
+            Flicks::from_days_checked(7),
+            Some(Flicks::new(FLICKS_PER_DAY * 7))
+        );
+        assert_eq!(Flicks::from_days_checked(i64::MAX), None)
+    }
+
+    #[test]
+    fn flicks_from_hours_checked() {
+        assert_eq!(
+            Flicks::from_hours_checked(7),
+            Some(Flicks::new(FLICKS_PER_HOUR * 7))
+        );
+        assert_eq!(Flicks::from_hours_checked(i64::MAX), None)
+    }
+
+    #[test]
+    fn flicks_from_mins_checked() {
+        assert_eq!(
+            Flicks::from_mins_checked(7),
+            Some(Flicks::new(FLICKS_PER_MINUTE * 7))
+        );
+        assert_eq!(Flicks::from_mins_checked(i64::MAX), None)
+    }
+
+    #[test]
+    fn flicks_from_secs_checked() {
+        assert_eq!(
+            Flicks::from_secs_checked(7),
+            Some(Flicks::new(FLICKS_PER_SECOND * 7))
+        );
+        assert_eq!(Flicks::from_secs_checked(i64::MAX), None)
+    }
+
+    #[test]
+    fn add_flicks() {
+        assert_eq!(Flicks::new(10) + Flicks::new(25), Flicks::new(35))
+    }
+
+    #[test]
+    fn minus_flicks() {
+        assert_eq!(Flicks::new(10) - Flicks::new(25), Flicks::new(-15))
+    }
+
+    #[test]
+    fn adding_flicks_is_saturating() {
+        assert_eq!(
+            Flicks::new(i64::MAX) + Flicks::new(10),
+            Flicks::new(i64::MAX)
+        )
+    }
+}
