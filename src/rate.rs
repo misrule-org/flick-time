@@ -1,9 +1,9 @@
-use crate::{Flicks,FlickError,FLICKS_PER_SECOND,Result};
+use crate::{FLICKS_PER_SECOND, FlickError, Flicks, Result};
 use core::time::Duration;
 
 /// Provides function for getting flicks per second.
 pub trait Rate {
-    /// Returns [`Flicks`] per second.
+    /// Returns [`Flicks`] per rate increment. e.g. frames or samples.
     fn flicks(&self) -> Flicks;
 
     /// Whole frames/cycles in `elapsed`, rounded towards zero.
@@ -12,33 +12,40 @@ pub trait Rate {
         elapsed.0.checked_div(self.flicks().0)
     }
 
-    /// Whole frames/cycles in a `Duration`, floored exactly.
+    /// Whole rate increments in a `Duration`..
     fn count_in_duration(&self, d: &Duration) -> Option<i64> {
         let period = u128::try_from(self.flicks().0).ok().filter(|&p| p > 0)?;
         i64::try_from(d.as_nanos() * 441 / (625 * period)).ok()
     }
 }
 
-
-/// Custom flicks per second ratio
+/// A custom rate in flicks.
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub struct CustomRate {
-    rate : Flicks
+    rate: Flicks,
 }
 
 impl CustomRate {
-    /// Create a new [`CustomRate`] with a given [`Flicks`] per second.
+    /// Create a new [`CustomRate`] with a given [`Flicks`] per increment.
     pub const fn new(flicks: Flicks) -> Self {
-        CustomRate {
-            rate: flicks
-        }
-    } 
+        CustomRate { rate: flicks }
+    }
 
     /// Create a new [`CustomRate`] from a ratio.
     ///
     /// `den` and `num` must be positive.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use flick_time::{FramesPerSecond,CustomRate, Rate};
+    ///
+    /// assert_eq!(
+    ///     CustomRate::from_ratio(24,1).unwrap().flicks(),
+    ///     FramesPerSecond::Fps24.flicks()
+    /// );
+    /// ```
     pub const fn from_ratio(num: i64, den: i64) -> Result<Self> {
-
         // Reject zero or negative numbers as they make nonsense ratios.
         if num <= 0 || den <= 0 {
             return Err(FlickError::InvalidRatio);
@@ -58,12 +65,9 @@ impl CustomRate {
             return Err(FlickError::Remainder(num, den));
         }
 
-        let rate = CustomRate{
-            rate: Flicks(rate)
-        };
+        let rate = CustomRate { rate: Flicks(rate) };
 
         Ok(rate)
-
     }
 }
 
@@ -73,7 +77,7 @@ impl Rate for CustomRate {
     }
 }
 
-/// Helper enum for common frame rates.
+/// Common frame rates and monitor refresh rates.
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub enum FramesPerSecond {
     /// Animation on 3s
@@ -96,20 +100,20 @@ pub enum FramesPerSecond {
     Fps50,
     /// NTSC 59.94 Fps (60_000/1_001)
     Fps59_94,
-    /// 60 Fps
+    /// 60 Fps/Hz
     Fps60,
-    /// 90 Fps
+    /// 90 Fps/Hz
     Fps90,
-    /// 120 Fps
+    /// 120 Fps/Hz
     Fps120,
-    /// 144 Hz
+    /// 144 Fps/Hz
     Fps144,
-    /// 240 Hz
+    /// 240 Fps/Hz
     Fps240,
 }
 
 impl Rate for FramesPerSecond {
-    /// Retrieve the number of [`Flick`]s which represents the given frames per second.
+    /// Returns [`Flicks`] representing one frame at the given rate.
     fn flicks(&self) -> Flicks {
         match self {
             Self::Fps8 => Flicks(88_200_000),
@@ -131,7 +135,7 @@ impl Rate for FramesPerSecond {
     }
 }
 
-/// Helper enum for common audio sample rates
+/// Common audio sample rates.
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub enum SamplesPerSecond {
     /// 44.1 kHz
@@ -149,8 +153,8 @@ pub enum SamplesPerSecond {
 }
 
 impl Rate for SamplesPerSecond {
-    /// Retrieve the number of [`Flick`]s which represents the given Hz per second.
-     fn flicks(&self) -> Flicks {
+    /// Returns [`Flicks`] representing one sample at the given rate.
+    fn flicks(&self) -> Flicks {
         match self {
             Self::Hz44_100 => Flicks(16_000),
             Self::Hz48_000 => Flicks(14_700),
@@ -170,49 +174,60 @@ mod tests {
     fn flicks_round_trip() {
         let flicks = Flicks(5 * FramesPerSecond::Fps24.flicks().0);
 
-        assert_eq!(FramesPerSecond::Fps24.count_in(flicks).unwrap(),5);
+        assert_eq!(FramesPerSecond::Fps24.count_in(flicks).unwrap(), 5);
     }
 
     #[test]
     fn count_in_rounds_towards_zero() {
         let less = Flicks(FramesPerSecond::Fps24.flicks().0 - 1);
         let more = Flicks(FramesPerSecond::Fps24.flicks().0 * 5 - 1);
-        assert_eq!(FramesPerSecond::Fps24.count_in(less).unwrap(),0);
-        assert_eq!(FramesPerSecond::Fps24.count_in(more).unwrap(),4);
+        assert_eq!(FramesPerSecond::Fps24.count_in(less).unwrap(), 0);
+        assert_eq!(FramesPerSecond::Fps24.count_in(more).unwrap(), 4);
     }
 
     #[test]
     fn custom_rate() {
-        let rate = CustomRate::from_ratio(30_000,1_001).expect("does not divide cleanly");
-        assert_eq!(FramesPerSecond::Fps29_97.flicks(),rate.flicks())
+        let rate = CustomRate::from_ratio(30_000, 1_001).expect("does not divide cleanly");
+        assert_eq!(FramesPerSecond::Fps29_97.flicks(), rate.flicks())
     }
 
     #[test]
     fn custom_rate_from_ratio_rejects_remainder() {
-        let rate = CustomRate::from_ratio(FLICKS_PER_SECOND + 1,1);
+        let rate = CustomRate::from_ratio(FLICKS_PER_SECOND + 1, 1);
         assert!(rate.is_err());
-        assert!(matches!(rate,Err(FlickError::Remainder(_,_))));
+        assert!(matches!(rate, Err(FlickError::Remainder(_, _))));
     }
 
     #[test]
     fn custom_rate_from_ratio_rejects_zero() {
-        let rate = CustomRate::from_ratio(-1,0);
+        let rate = CustomRate::from_ratio(-1, 0);
         assert!(rate.is_err());
-        assert!(matches!(rate,Err(FlickError::InvalidRatio)));
+        assert!(matches!(rate, Err(FlickError::InvalidRatio)));
     }
 
     #[test]
     fn custom_rate_from_ratio_rejects_overflow() {
-        let rate = CustomRate::from_ratio(1,i64::MAX);
+        let rate = CustomRate::from_ratio(1, i64::MAX);
         assert!(rate.is_err());
-        assert!(matches!(rate,Err(FlickError::Overflow)));
+        assert!(matches!(rate, Err(FlickError::Overflow)));
     }
 
     #[test]
     fn count_in_duration_returns_expected_frames() {
-        let duration = Duration::new(10,0);
-        assert_eq!(FramesPerSecond::Fps48.count_in_duration(&duration).unwrap(), 480);
-        assert_eq!(FramesPerSecond::Fps29_97.count_in_duration(&duration).unwrap(), 299);
-        assert_eq!(FramesPerSecond::Fps24.count_in_duration(&duration).unwrap(), 240);
+        let duration = Duration::new(10, 0);
+        assert_eq!(
+            FramesPerSecond::Fps48.count_in_duration(&duration).unwrap(),
+            480
+        );
+        assert_eq!(
+            FramesPerSecond::Fps29_97
+                .count_in_duration(&duration)
+                .unwrap(),
+            299
+        );
+        assert_eq!(
+            FramesPerSecond::Fps24.count_in_duration(&duration).unwrap(),
+            240
+        );
     }
 }
