@@ -15,9 +15,18 @@ type Result<T> = core::result::Result<T, FlickError>;
 /// There are `705_600_000` flicks per second.
 pub const FLICKS_PER_SECOND: i64 = 705_600_000;
 
-/// Integral time representation divided into [`FLICKS_PER_SECOND`]
+/// Integral time representation of `1/705_600_000` seconds.
 ///
-/// Represents +/- 414 years.
+/// Wraps an [`i64`] capable of representing:
+///
+/// | time | capacity +/- |
+/// | --- | --- |
+/// | years | `414` |
+/// | weeks | `21_613` |
+/// | days | `151_292` |
+/// | hours | `3_631_020` |
+/// | minutes | `217_861_206` |
+/// | seconds | `13_071_672_387` |
 #[derive(Debug, Copy, Clone, Default, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct Flicks(i64);
 
@@ -431,7 +440,7 @@ impl Flicks {
     }
 }
 
-/// An iterator oveer [`Flick`]s,
+/// An iterator oveer [`Flicks`],
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct FlickIter(i64);
 
@@ -450,7 +459,7 @@ impl Iterator for FlickIter {
     }
 }
 
-/// Error types for [`Flick`] type.
+/// Error types for [`Flicks`] type.
 #[derive(Copy, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum FlickError {
