@@ -30,15 +30,6 @@ pub const FLICKS_PER_SECOND: i64 = 705_600_000;
 #[derive(Debug, Copy, Clone, Default, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct Flicks(i64);
 
-impl IntoIterator for Flicks {
-    type IntoIter = FlickIter;
-    type Item = i64;
-
-    fn into_iter(self) -> Self::IntoIter {
-        FlickIter(self.0)
-    }
-}
-
 impl Add<Flicks> for Flicks {
     type Output = Flicks;
     fn add(self, rhs: Self) -> Flicks {
