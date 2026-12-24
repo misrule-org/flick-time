@@ -7,7 +7,7 @@
 mod rate;
 
 use core::fmt::Debug;
-use core::ops::Add;
+use core::ops::{Add, Sub};
 use core::time::Duration;
 pub use rate::{CustomRate, FramesPerSecond, Rate, SamplesPerSecond};
 
@@ -48,6 +48,12 @@ impl Add<Flicks> for Flicks {
     }
 }
 
+impl Sub<Flicks> for Flicks {
+    type Output = Flicks;
+    fn sub(self, rhs: Self) -> Flicks {
+        Flicks(self.0.saturating_sub(rhs.0))
+    }
+}
 impl AsRef<i64> for Flicks {
     fn as_ref(&self) -> &i64 {
         &self.0
@@ -593,6 +599,13 @@ mod test {
         assert_eq!(
             Flicks::new(i64::MAX) + Flicks::new(10),
             Flicks::new(i64::MAX)
+        )
+    }
+    #[test]
+    fn sub_flicks_is_saturating() {
+        assert_eq!(
+            Flicks::new(i64::MIN) - Flicks::new(10),
+            Flicks::new(i64::MIN)
         )
     }
 }
