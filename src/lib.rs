@@ -35,7 +35,10 @@ const FLICKS_PER_WEEK: i64 = 426_746_880_000_000;
 /// | seconds | `13_071_672_387` |
 #[derive(Debug, Copy, Clone, Default, Eq, PartialEq, Ord, PartialOrd, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "rkyv", derive(rkyv::Serialize, rkyv::Deserialize))]
+#[cfg_attr(
+    feature = "rkyv",
+    derive(rkyv::Serialize, rkyv::Deserialize, rkyv::Archive)
+)]
 pub struct Flicks(i64);
 
 impl Add<Flicks> for Flicks {
