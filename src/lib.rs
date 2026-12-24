@@ -636,5 +636,8 @@ mod test {
         assert_eq!(flicks.as_secs_f64(), 1.5f64);
     }
 
+    #[test]
+    fn flicks_as_secs() {
+        assert_eq!(Flicks::from_secs(69).as_secs(), 69i64)
     }
 }
