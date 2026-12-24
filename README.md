@@ -14,8 +14,8 @@ The `Flick` was first proposed on FaceBook by Horvath and then refined with cont
 
 | Hz |   Flicks | Note |
 | --- | --- | --- |
-| 8 | `88_200_000` | Animation on 3's |
-| 12 | `58_800_000` | Animation on 2's |
+| 8 | `88_200_000` | Animation on threes |
+| 12 | `58_800_000` | Animation on twos |
 | 23.976  | `29_429_400` | NTSC 3:2 pulldown |
 | 24 | `29_400_000` | Film |
 | 25 | `28_224_000` | PAL Broadcast |
@@ -32,6 +32,6 @@ The `Flick` was first proposed on FaceBook by Horvath and then refined with cont
 | 44,100 | `16_000` | NTSC Audio |
 | 48,000 | `14_700` | CD Quality Audio |
 | 88,200 | `8_000` | NTSC High Quality Audio |
-| 96,000 | `7_350` | High Quakity Audio |
+| 96,000 | `7_350` | High Quality Audio |
 | 192,000 | `3_675` | Audio Mastering |
 
