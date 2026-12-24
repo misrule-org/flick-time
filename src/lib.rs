@@ -433,25 +433,6 @@ impl Flicks {
     }
 }
 
-/// An iterator oveer [`Flicks`],
-#[derive(Debug, Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
-pub struct FlickIter(i64);
-
-impl Iterator for FlickIter {
-    type Item = i64;
-
-    fn next(&mut self) -> Option<Self::Item> {
-        if i64::MAX == self.0 {
-            None
-        } else {
-            let value = self.0;
-            self.0 += 1;
-
-            Some(value)
-        }
-    }
-}
-
 /// Error types for [`Flicks`] type.
 #[derive(Copy, Clone, Eq, PartialEq)]
 #[non_exhaustive]
