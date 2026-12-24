@@ -129,7 +129,7 @@ impl Flicks {
     ///
     /// assert_eq!(Flicks::MILLISECOND, Flicks::from_millis(1))
     /// ```
-    pub const MILLISECOND: Flicks = Flicks::new(FLICKS_PER_SECOND / 1000);
+    pub const MILLISECOND: Flicks = Flicks::new(FLICKS_PER_MILLIS);
 
     /// [`Flicks`] with a duration of one week.
     ///
@@ -140,7 +140,7 @@ impl Flicks {
     ///
     /// assert_eq!(Flicks::WEEK, Flicks::from_secs(604_800))
     /// ```
-    pub const WEEK: Flicks = Flicks::from_weeks(1);
+    pub const WEEK: Flicks = Flicks::new(FLICKS_PER_WEEK);
 
     /// [`Flicks`] with a duration of one day.
     ///
@@ -151,7 +151,7 @@ impl Flicks {
     ///
     /// assert_eq!(Flicks::DAY, Flicks::from_secs(86400))
     /// ```
-    pub const DAY: Flicks = Flicks::from_days(1);
+    pub const DAY: Flicks = Flicks::new(FLICKS_PER_DAY);
 
     /// [`Flicks`] with a duration of one hour.
     ///
@@ -162,7 +162,7 @@ impl Flicks {
     ///
     /// assert_eq!(Flicks::HOUR, Flicks::from_secs(3600))
     /// ```
-    pub const HOUR: Flicks = Flicks::from_hours(1);
+    pub const HOUR: Flicks = Flicks::new(FLICKS_PER_HOUR);
 
     /// [`Flicks`] with a duration of one minute.
     ///
@@ -173,7 +173,7 @@ impl Flicks {
     ///
     /// assert_eq!(Flicks::MINUTE, Flicks::from_secs(60))
     /// ```
-    pub const MINUTE: Flicks = Flicks::from_mins(1);
+    pub const MINUTE: Flicks = Flicks::new(FLICKS_PER_MINUTE);
 
     /// [`Flicks`] with a duration of zero time.
     ///
@@ -199,7 +199,7 @@ impl Flicks {
 
     /// Returns whole milliseconds represented by [`Flicks`]
     pub fn as_millis(&self) -> i64 {
-        self.0.div_euclid(FLICKS_PER_SECOND / 1_000)
+        self.0.div_euclid(FLICKS_PER_MILLIS)
     }
 
     /// Returns whole microseconds represented by ['Flicks']
@@ -253,7 +253,7 @@ impl Flicks {
     /// ```
     #[inline]
     pub const fn from_millis(millis: i64) -> Self {
-        Flicks(millis * FLICKS_PER_SECOND / 1000)
+        Flicks(millis * FLICKS_PER_MILLIS)
     }
 
     /// Creates a new [`Flicks`] from a given number of weeks.
@@ -273,7 +273,7 @@ impl Flicks {
     /// ```
     #[inline]
     pub const fn from_weeks(weeks: i64) -> Self {
-        Flicks(weeks * FLICKS_PER_SECOND * 60 * 60 * 24 * 7)
+        Flicks(weeks * FLICKS_PER_WEEK)
     }
 
     /// Creates a new [`Flicks`] from a given number of days.
@@ -293,7 +293,7 @@ impl Flicks {
     /// ```
     #[inline]
     pub const fn from_days(days: i64) -> Self {
-        Flicks(days * FLICKS_PER_SECOND * 60 * 60 * 24)
+        Flicks(days * FLICKS_PER_DAY)
     }
 
     /// Creates a new [`Flicks`] from a given number of hours.
@@ -313,7 +313,7 @@ impl Flicks {
     /// ```
     #[inline]
     pub const fn from_hours(hours: i64) -> Self {
-        Flicks(hours * FLICKS_PER_SECOND * 60 * 60)
+        Flicks(hours * FLICKS_PER_HOUR)
     }
 
     /// Creates a new [`Flicks`] from a given number of minutes.
@@ -333,7 +333,7 @@ impl Flicks {
     /// ```
     #[inline]
     pub const fn from_mins(mins: i64) -> Self {
-        Flicks(mins * FLICKS_PER_SECOND * 60)
+        Flicks(mins * FLICKS_PER_MINUTE)
     }
 
     /// Create [`Flicks`] from given weeks.
@@ -350,7 +350,7 @@ impl Flicks {
     /// ```
     #[inline]
     pub const fn from_weeks_checked(weeks: i64) -> Option<Self> {
-        let Some(flicks) = weeks.checked_mul(FLICKS_PER_SECOND * 60 * 60 * 24 * 7) else {
+        let Some(flicks) = weeks.checked_mul(FLICKS_PER_WEEK) else {
             return None;
         };
 
@@ -371,7 +371,7 @@ impl Flicks {
     /// ```
     #[inline]
     pub const fn from_days_checked(days: i64) -> Option<Self> {
-        let Some(flicks) = days.checked_mul(FLICKS_PER_SECOND * 60 * 60 * 24) else {
+        let Some(flicks) = days.checked_mul(FLICKS_PER_DAY) else {
             return None;
         };
 
@@ -392,7 +392,7 @@ impl Flicks {
     /// ```
     #[inline]
     pub const fn from_hours_checked(hours: i64) -> Option<Self> {
-        let Some(flicks) = hours.checked_mul(FLICKS_PER_SECOND * 60 * 60) else {
+        let Some(flicks) = hours.checked_mul(FLICKS_PER_HOUR) else {
             return None;
         };
 
@@ -413,7 +413,7 @@ impl Flicks {
     /// ```
     #[inline]
     pub const fn from_mins_checked(mins: i64) -> Option<Self> {
-        let Some(flicks) = mins.checked_mul(FLICKS_PER_SECOND * 60) else {
+        let Some(flicks) = mins.checked_mul(FLICKS_PER_MINUTE) else {
             return None;
         };
 
