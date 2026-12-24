@@ -615,4 +615,10 @@ mod test {
         let myref = flicks.as_ref();
         assert_eq!(myref, &69i64)
     }
+
+    #[test]
+    fn flicks_as_secs_f64() {
+        let flicks = Flicks::from_secs(100_000_005);
+        assert_eq!(flicks.as_secs_f64(), 100_000_005.0f64);
+    }
 }
