@@ -13,7 +13,13 @@ pub use rate::{CustomRate, FramesPerSecond, Rate, SamplesPerSecond};
 
 type Result<T> = core::result::Result<T, FlickError>;
 /// There are `705_600_000` flicks per second.
-pub const FLICKS_PER_SECOND: i64 = 705_600_000;
+const FLICKS_PER_SECOND: i64 = 705_600_000;
+
+const FLICKS_PER_MILLIS: i64 = 705_600;
+const FLICKS_PER_MINUTE: i64 = 42_336_000_000;
+const FLICKS_PER_HOUR: i64 = 2_540_160_000_000;
+const FLICKS_PER_DAY: i64 = 60_963_840_000_000;
+const FLICKS_PER_WEEK: i64 = 426_746_880_000_000;
 
 /// Integral time representation of `1/705_600_000` seconds.
 ///
