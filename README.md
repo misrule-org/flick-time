@@ -1,6 +1,6 @@
 # Flick Time
 
-`Flick` or "frame tick" is a measurement of time representing `1 / 705_600_000`  of a second. Invented by [Christopher Horvath](https://github.com/blackencino) in 2016 as an alternative to measuring time in software and hardware using floating point math. The magic of the `Flick` is that it can be stored as an integer and accurately represent almost all time formats used in media playback and rendering.
+`Flick` or "frame tick" is a measurement of time representing `1 / 705_600_000` of a second. Invented by [Christopher Horvath](https://github.com/blackencino) in 2016 as an alternative to measuring time in software and hardware using floating point math. The magic of the `Flick` is that it can be stored as an integer and accurately represent almost all time formats used in media playback and rendering.
 
 ## Intent
 
@@ -8,7 +8,7 @@ While this measurement of time may not fit most needs, it does fit extremely wel
 
 ## History
 
-The `Flick` was first proposed on FaceBook by Horvath and then refined with contributions by Kearsley Higgins, Francisco De La Torre, Benjy Feen, Eric Landreneau, and Sebastian Sylwan. The original repository can be found in the archived [Flicks](https://github.com/facebookarchive/Flicks) repository on GitHub.
+The `Flick` was first proposed on Facebook by Horvath and then refined with contributions by Kearsley Higgins, Francisco De La Torre, Benjy Feen, Eric Landreneau, and Sebastian Sylwan. The original repository can be found in the archived [Flicks](https://github.com/facebookarchive/Flicks) repository on GitHub.
 
 ## Common Conversions
 
