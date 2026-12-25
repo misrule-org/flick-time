@@ -7,7 +7,11 @@ authors = ["Victoria B. Sagady <victora@victorabsagady.com>"]
 license = "MIT OR Apache-2.0"
 keywords = ["media","time","fps","samples","fixed-point"]
 categories = ["data-structures","date-and-time","game-development","multimedia"]
-publish = false
+publish = true
+repository = "https://github.com/misrule-org/flick-time"
+
+[package.metadata.docs.rs]
+all-features = true
 
 [workspace]
 members = ["xtask"]
