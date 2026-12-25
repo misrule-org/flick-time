@@ -459,6 +459,32 @@ impl Flicks {
 
         Some(Flicks(flicks))
     }
+
+    /// Returns [`Flicks`] from [`f64`] seconds.
+    ///
+    /// Potential rounding errors may result in unexpected results.
+    #[inline]
+    pub fn from_secs_f64(secs: f64) -> Option<Self> {
+        if !secs.is_finite() {
+            return None;
+        }
+
+        let whole = secs.trunc() as i64;
+        let frac = (secs.fract() * FLICKS_PER_SECOND as f64).round() as i64;
+
+        whole
+            .checked_mul(FLICKS_PER_SECOND)?
+            .checked_add(frac)
+            .map(Self)
+    }
+
+    /// Returns [`Flicks`] from [`f32`] seconds.
+    ///
+    /// Potential rounding errors may result in unexpected results.
+    #[inline]
+    pub fn from_secs_f32(secs: f32) -> Option<Self> {
+        Flicks::from_secs_f64(f64::from(secs))
+    }
 }
 
 /// Error types for [`Flicks`] type.
@@ -598,6 +624,14 @@ mod test {
     }
 
     #[test]
+    fn flicks_from_secs_f64() {
+        assert_eq!(
+            Flicks::from_secs_f64(1.5f64),
+            Some(Flicks::new(1_058_400_000))
+        )
+    }
+
+    #[test]
     fn add_flicks() {
         assert_eq!(Flicks::new(10) + Flicks::new(25), Flicks::new(35))
     }
@@ -639,5 +673,28 @@ mod test {
     #[test]
     fn flicks_as_secs() {
         assert_eq!(Flicks::from_secs(69).as_secs(), 69i64)
+    }
+
+    #[test]
+    fn secs_float_round_trip() {
+        for n in [
+            0,
+            1,
+            -1,
+            29_400_000,
+            29_429_400,
+            -23_543_520,
+            86_400 * FLICKS_PER_SECOND + 1,
+        ] {
+            let f = Flicks::new(n);
+            assert_eq!(Flicks::from_secs_f64(f.as_secs_f64()), Some(f));
+        }
+    }
+
+    #[test]
+    fn secs_from_f64_reject_unrepresentable_secs() {
+        for s in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 1e11] {
+            assert_eq!(Flicks::from_secs_f64(s), None);
+        }
     }
 }
