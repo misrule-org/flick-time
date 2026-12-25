@@ -12,8 +12,9 @@ fn main() {
         "test" => test(),
         "coverage" => coverage(false),
         "coverage-open" => coverage(true),
-        //"deny" => deny(),
+        "deny" => deny(),
         "ci" => check()
+            .and_then(|()| deny())
             .and_then(|()| doctest())
             .and_then(|()| coverage(false)),
         _ => Err("usage: cargo xtask <check|test|coverage|coverage-open|deny|ci>".into()),
@@ -23,6 +24,10 @@ fn main() {
         eprintln!("error: {message}");
         std::process::exit(1);
     }
+}
+
+fn deny() -> Result {
+    cargo(&["deny", "--all-features", "check"])
 }
 
 fn check() -> Result {
